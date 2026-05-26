@@ -1,0 +1,33 @@
+{
+    "name": "test-task/book-catalog",
+    "description": "Book catalog test task",
+    "keywords": ["yii2", "books", "catalog"],
+    "type": "project",
+    "license": "proprietary",
+    "minimum-stability": "stable",
+    "require": {
+        "php": "^8.3",
+        "yiisoft/yii2": "~2.0.55"
+    },
+    "config": {
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true
+        },
+        "fxp-asset": {
+            "enabled": false
+        },
+        "process-timeout": 1800,
+        "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": ""
+        }
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ]
+}

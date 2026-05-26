@@ -1,0 +1,11 @@
+/.env
+/.idea/
+/.vscode/
+/vendor/
+/runtime/*
+/web/assets/*
+!/runtime/.gitignore
+!/web/assets/.gitignore
+.DS_Store
+composer.phar
+Thumbs.db
