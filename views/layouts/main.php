@@ -27,6 +27,7 @@ AppAsset::register($this);
             <?= Html::a('Главная', ['/site/index']) ?>
             <?php if (Yii::$app->user->isGuest): ?>
                 <?= Html::a('Войти', ['/site/login']) ?>
+                <?= Html::a('Регистрация', ['/site/signup']) ?>
             <?php else: ?>
                 <?= Html::beginForm(['/site/logout'], 'post') ?>
                     <?= Html::submitButton('Выйти', ['class' => 'link-button']) ?>

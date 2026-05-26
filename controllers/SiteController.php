@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\LoginForm;
+use app\models\RegistrationForm;
 use Yii;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
@@ -66,6 +67,23 @@ class SiteController extends Controller
         $model->password = '';
 
         return $this->render('login', ['model' => $model]);
+    }
+
+    public function actionSignup(): Response|string
+    {
+        if (!Yii::$app->user->isGuest) {
+            return $this->goHome();
+        }
+
+        $model = new RegistrationForm();
+
+        if ($model->load($this->request->post()) && ($user = $model->register())) {
+            Yii::$app->user->login($user);
+
+            return $this->goHome();
+        }
+
+        return $this->render('signup', ['model' => $model]);
     }
 
     public function actionLogout(): Response
