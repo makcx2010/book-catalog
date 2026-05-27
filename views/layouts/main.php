@@ -25,6 +25,8 @@ AppAsset::register($this);
         <?= Html::a(Yii::$app->params['appName'], ['/site/index'], ['class' => 'brand']) ?>
         <div class="nav-links">
             <?= Html::a('Главная', ['/site/index']) ?>
+            <?= Html::a('Книги', ['/book/index']) ?>
+            <?= Html::a('Авторы', ['/author/index']) ?>
             <?php if (Yii::$app->user->isGuest): ?>
                 <?= Html::a('Войти', ['/site/login']) ?>
                 <?= Html::a('Регистрация', ['/site/signup']) ?>
