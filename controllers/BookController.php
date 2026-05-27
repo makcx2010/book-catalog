@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\Author;
 use app\models\Book;
 use yii\data\ActiveDataProvider;
 use yii\filters\AccessControl;
@@ -38,18 +39,26 @@ class BookController extends Controller
 
     public function actionIndex(): string
     {
+        $isbn = trim((string) $this->request->get('isbn', ''));
+        $query = Book::find()->with('authors')->orderBy(['created_at' => SORT_DESC, 'id' => SORT_DESC]);
+
+        if ($isbn !== '') {
+            $query->andWhere(['isbn' => $isbn]);
+        }
+
         return $this->render('index', [
             'dataProvider' => new ActiveDataProvider([
-                'query' => Book::find()->orderBy(['created_at' => SORT_DESC, 'id' => SORT_DESC]),
+                'query' => $query,
                 'pagination' => ['pageSize' => 12],
             ]),
+            'isbn' => $isbn,
         ]);
     }
 
-    public function actionView(int $id): string
+    public function actionView(string $isbn): string
     {
         return $this->render('view', [
-            'model' => $this->findModel($id),
+            'model' => $this->findModel($isbn),
         ]);
     }
 
@@ -57,39 +66,54 @@ class BookController extends Controller
     {
         $model = new Book();
 
-        if ($model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($model->load($this->request->post()) && $model->saveWithAuthors()) {
+            return $this->redirect(['view', 'isbn' => $model->isbn]);
         }
 
-        return $this->render('create', ['model' => $model]);
+        return $this->render('create', [
+            'model' => $model,
+            'authors' => $this->authorItems(),
+        ]);
     }
 
-    public function actionUpdate(int $id): Response|string
+    public function actionUpdate(string $isbn): Response|string
     {
-        $model = $this->findModel($id);
+        $model = $this->findModel($isbn);
 
-        if ($model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($this->request->isPost) {
+            if ($model->load($this->request->post()) && $model->saveWithAuthors()) {
+                return $this->redirect(['view', 'isbn' => $model->isbn]);
+            }
+        } else {
+            $model->loadAuthorIds();
         }
 
-        return $this->render('update', ['model' => $model]);
+        return $this->render('update', [
+            'model' => $model,
+            'authors' => $this->authorItems(),
+        ]);
     }
 
-    public function actionDelete(int $id): Response
+    public function actionDelete(string $isbn): Response
     {
-        $this->findModel($id)->delete();
+        $this->findModel($isbn)->delete();
 
         return $this->redirect(['index']);
     }
 
-    private function findModel(int $id): Book
+    private function findModel(string $isbn): Book
     {
-        $model = Book::findOne($id);
+        $model = Book::find()->with('authors')->where(['isbn' => trim($isbn)])->one();
 
         if ($model === null) {
             throw new NotFoundHttpException('Книга не найдена.');
         }
 
         return $model;
+    }
+
+    private function authorItems(): array
+    {
+        return Author::find()->select(['full_name', 'id'])->orderBy(['full_name' => SORT_ASC])->indexBy('id')->column();
     }
 }

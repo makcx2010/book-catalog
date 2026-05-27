@@ -49,7 +49,7 @@ class AuthorController extends Controller
     public function actionView(int $id): string
     {
         return $this->render('view', [
-            'model' => $this->findModel($id),
+            'model' => $this->findModel($id, ['books']),
         ]);
     }
 
@@ -82,9 +82,9 @@ class AuthorController extends Controller
         return $this->redirect(['index']);
     }
 
-    private function findModel(int $id): Author
+    private function findModel(int $id, array $with = []): Author
     {
-        $model = Author::findOne($id);
+        $model = Author::find()->with($with)->where(['id' => $id])->one();
 
         if ($model === null) {
             throw new NotFoundHttpException('Автор не найден.');

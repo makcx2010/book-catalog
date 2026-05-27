@@ -32,3 +32,12 @@ $canManage = !Yii::$app->user->isGuest;
     <dt><?= Html::encode($model->getAttributeLabel('updated_at')) ?></dt>
     <dd><?= Yii::$app->formatter->asDatetime($model->updated_at) ?></dd>
 </dl>
+
+<?php if ($model->books): ?>
+    <div class="related-list">
+        <h2>Книги</h2>
+        <?php foreach ($model->books as $book): ?>
+            <?= Html::a(Html::encode($book->title), ['/book/view', 'isbn' => $book->isbn], ['class' => 'text-link']) ?>
+        <?php endforeach ?>
+    </div>
+<?php endif ?>

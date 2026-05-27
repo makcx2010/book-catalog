@@ -12,8 +12,8 @@ $canManage = !Yii::$app->user->isGuest;
     </div>
     <?php if ($canManage): ?>
         <div class="actions">
-            <?= Html::a('Редактировать', ['update', 'id' => $model->id], ['class' => 'button button-light']) ?>
-            <?= Html::a('Удалить', ['delete', 'id' => $model->id], [
+            <?= Html::a('Редактировать', ['update', 'isbn' => $model->isbn], ['class' => 'button button-light']) ?>
+            <?= Html::a('Удалить', ['delete', 'isbn' => $model->isbn], [
                 'class' => 'button button-danger',
                 'data' => [
                     'confirm' => 'Удалить книгу?',
@@ -24,13 +24,23 @@ $canManage = !Yii::$app->user->isGuest;
     <?php endif ?>
 </div>
 
-<?php if ($model->cover): ?>
-    <img class="book-cover" src="<?= Html::encode($model->cover) ?>" alt="<?= Html::encode($model->title) ?>">
+<?php if ($cover = $model->getCoverUrl()): ?>
+    <img class="book-cover" src="<?= Html::encode($cover) ?>" alt="<?= Html::encode($model->title) ?>">
 <?php endif ?>
 
 <dl class="details">
     <dt><?= Html::encode($model->getAttributeLabel('title')) ?></dt>
     <dd><?= Html::encode($model->title) ?></dd>
+    <dt><?= Html::encode($model->getAttributeLabel('authorIds')) ?></dt>
+    <dd>
+        <?php if ($model->authors): ?>
+            <?php foreach ($model->authors as $i => $author): ?>
+                <?= $i > 0 ? ', ' : '' ?><?= Html::a(Html::encode($author->full_name), ['/author/view', 'id' => $author->id]) ?>
+            <?php endforeach ?>
+        <?php else: ?>
+            —
+        <?php endif ?>
+    </dd>
     <dt><?= Html::encode($model->getAttributeLabel('year')) ?></dt>
     <dd><?= Html::encode($model->year) ?></dd>
     <dt><?= Html::encode($model->getAttributeLabel('isbn')) ?></dt>
