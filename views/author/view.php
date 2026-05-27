@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\ActiveForm;
 
 $this->title = $model->full_name;
 $canManage = !Yii::$app->user->isGuest;
@@ -32,6 +33,16 @@ $canManage = !Yii::$app->user->isGuest;
     <dt><?= Html::encode($model->getAttributeLabel('updated_at')) ?></dt>
     <dd><?= Yii::$app->formatter->asDatetime($model->updated_at) ?></dd>
 </dl>
+
+<?php if (Yii::$app->user->isGuest): ?>
+    <div class="subscription-box">
+        <h2>Подписка на автора</h2>
+        <?php $form = ActiveForm::begin(['action' => ['subscribe', 'id' => $model->id]]); ?>
+            <?= $form->field($subscription, 'phone')->input('tel', ['maxlength' => true]) ?>
+            <?= Html::submitButton('Подписаться', ['class' => 'button']) ?>
+        <?php ActiveForm::end(); ?>
+    </div>
+<?php endif ?>
 
 <?php if ($model->books): ?>
     <div class="related-list">

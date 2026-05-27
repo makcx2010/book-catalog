@@ -153,7 +153,8 @@ label {
 }
 
 input[type="text"],
-input[type="password"] {
+input[type="password"],
+input[type="tel"] {
     width: 100%;
     height: 42px;
     padding: 0 12px;
@@ -182,6 +183,15 @@ input:focus {
     padding: 12px 14px;
     border-radius: 8px;
     background: #e8f1ed;
+}
+
+.subscription-box {
+    max-width: 420px;
+    margin-top: 28px;
+}
+
+.subscription-box h2 {
+    margin: 0 0 14px;
 }
 
 .footer {

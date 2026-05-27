@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\Author;
+use app\models\Subscription;
+use Yii;
 use yii\data\ActiveDataProvider;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
@@ -19,9 +21,18 @@ class AuthorController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['create', 'update', 'delete'],
                 'rules' => [
                     [
+                        'actions' => ['index', 'view'],
+                        'allow' => true,
+                    ],
+                    [
+                        'actions' => ['subscribe'],
+                        'allow' => true,
+                        'roles' => ['?'],
+                    ],
+                    [
+                        'actions' => ['create', 'update', 'delete'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -31,6 +42,7 @@ class AuthorController extends Controller
                 'class' => VerbFilter::class,
                 'actions' => [
                     'delete' => ['post'],
+                    'subscribe' => ['post'],
                 ],
             ],
         ];
@@ -48,8 +60,28 @@ class AuthorController extends Controller
 
     public function actionView(int $id): string
     {
+        $model = $this->findModel($id, ['books']);
+
         return $this->render('view', [
-            'model' => $this->findModel($id, ['books']),
+            'model' => $model,
+            'subscription' => new Subscription(['author_id' => $model->id]),
+        ]);
+    }
+
+    public function actionSubscribe(int $id): Response|string
+    {
+        $model = $this->findModel($id, ['books']);
+        $subscription = new Subscription(['author_id' => $model->id]);
+
+        if ($subscription->load($this->request->post()) && $subscription->save()) {
+            Yii::$app->session->setFlash('success', 'Подписка оформлена.');
+
+            return $this->redirect(['view', 'id' => $model->id]);
+        }
+
+        return $this->render('view', [
+            'model' => $model,
+            'subscription' => $subscription,
         ]);
     }
 
