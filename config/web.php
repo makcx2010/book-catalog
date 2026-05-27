@@ -36,6 +36,11 @@ return [
             ],
         ],
         'db' => $db,
+        'smsPilot' => [
+            'class' => \app\services\SmsPilotClient::class,
+            'apiKey' => $params['smsPilot']['apiKey'],
+            'sender' => $params['smsPilot']['sender'],
+        ],
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,

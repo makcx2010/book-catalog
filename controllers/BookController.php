@@ -6,6 +6,8 @@ namespace app\controllers;
 
 use app\models\Author;
 use app\models\Book;
+use app\models\Subscription;
+use Yii;
 use yii\data\ActiveDataProvider;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
@@ -71,6 +73,8 @@ class BookController extends Controller
         $model = new Book();
 
         if ($model->load($this->request->post()) && $model->saveWithAuthors()) {
+            $this->sendNewBookSms($model);
+
             return $this->redirect(['view', 'isbn' => $model->isbn]);
         }
 
@@ -119,5 +123,16 @@ class BookController extends Controller
     private function authorItems(): array
     {
         return Author::find()->select(['full_name', 'id'])->orderBy(['full_name' => SORT_ASC])->indexBy('id')->column();
+    }
+
+    private function sendNewBookSms(Book $book): void
+    {
+        $phones = Subscription::find()
+            ->select('phone')
+            ->where(['author_id' => $book->authorIds])
+            ->distinct()
+            ->column();
+
+        Yii::$app->get('smsPilot')->sendMany($phones, 'Новая книга: ' . $book->title);
     }
 }
