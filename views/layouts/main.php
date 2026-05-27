@@ -27,6 +27,7 @@ AppAsset::register($this);
             <?= Html::a('Главная', ['/site/index']) ?>
             <?= Html::a('Книги', ['/book/index']) ?>
             <?= Html::a('Авторы', ['/author/index']) ?>
+            <?= Html::a('Отчет', ['/site/report']) ?>
             <?php if (Yii::$app->user->isGuest): ?>
                 <?= Html::a('Войти', ['/site/login']) ?>
                 <?= Html::a('Регистрация', ['/site/signup']) ?>

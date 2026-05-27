@@ -19,27 +19,21 @@ $canManage = !Yii::$app->user->isGuest;
 <?php if ($dataProvider->count === 0): ?>
     <p class="muted"><?= $isbn === '' ? 'Книги пока не добавлены.' : 'Книга с таким ISBN не найдена.' ?></p>
 <?php else: ?>
-    <div class="item-list">
+    <div class="book-grid">
         <?php foreach ($dataProvider->models as $book): ?>
-            <article class="item-row">
+            <article class="book-card">
                 <?php if ($cover = $book->getCoverUrl()): ?>
                     <img class="book-thumb" src="<?= Html::encode($cover) ?>" alt="<?= Html::encode($book->title) ?>">
                 <?php endif ?>
-                <div>
-                    <h2><?= Html::a(Html::encode($book->title), ['view', 'isbn' => $book->isbn]) ?></h2>
+                <h2><?= Html::a(Html::encode($book->title), ['view', 'isbn' => $book->isbn]) ?></h2>
+                <p class="muted"><?= Html::encode($book->year) ?> · ISBN <?= Html::encode($book->isbn) ?></p>
+                <?php if ($book->authors): ?>
                     <p class="muted">
-                        <?= Html::encode($book->year) ?>
-                        · ISBN <?= Html::encode($book->isbn) ?>
+                        <?php foreach ($book->authors as $i => $author): ?>
+                            <?= $i > 0 ? ', ' : '' ?><?= Html::a(Html::encode($author->full_name), ['/author/view', 'id' => $author->id]) ?>
+                        <?php endforeach ?>
                     </p>
-                    <?php if ($book->authors): ?>
-                        <p class="muted">
-                            <?php foreach ($book->authors as $i => $author): ?>
-                                <?= $i > 0 ? ', ' : '' ?><?= Html::a(Html::encode($author->full_name), ['/author/view', 'id' => $author->id]) ?>
-                            <?php endforeach ?>
-                        </p>
-                    <?php endif ?>
-                </div>
-                <?= Html::a('Открыть', ['view', 'isbn' => $book->isbn], ['class' => 'text-link']) ?>
+                <?php endif ?>
             </article>
         <?php endforeach ?>
     </div>
